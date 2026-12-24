@@ -3,13 +3,26 @@
 A small, fast uninstaller and AppData cleaner for Windows 10/11. It lists registered programs together with the
 folders they (or long gone programs) left behind, and removes both.
 
+[![Patreon](https://img.shields.io/badge/Support-Patreon-orange?style=flat-square)](https://patreon.com/chirick)
+[![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-red?style=flat-square)](https://ko-fi.com/chirick)
+[![YouTube](https://img.shields.io/badge/YouTube-Channel-red?style=flat-square)](https://www.youtube.com/chirick86)
+[![Twitch](https://img.shields.io/badge/Twitch-Channel-9146FF?style=flat-square)](https://www.twitch.tv/chirick86)
+
 ## Run
 
-`dist\AppSweep.exe` needs the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (x64).
-Build it with `build.ps1` (needs the .NET 8 SDK; `-SkipTests` skips the tests).
+Download `AppSweep.exe` from the [latest release](https://github.com/chirick86/AppSweep/releases/latest). It needs the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (x64).
+To build `dist\AppSweep.exe` yourself, run `build.ps1` (needs the .NET 8 SDK; `-SkipTests` skips the tests).
+`Release.ps1` sets the version to the current date, builds, commits, pushes and publishes the exe as a GitHub release
+(`-DryRun` only tests and builds).
 
 Scanning needs no administrator rights. Cleaning `Program Files` and `HKEY_LOCAL_MACHINE` does: use
 **Restart as administrator**.
+
+## Updates
+
+At every start AppSweep asks GitHub for the latest release. When there is a newer one, an orange **Update available** button
+appears in the toolbar: it downloads the new `AppSweep.exe`, checks it, puts it in place of the old one and restarts the program.
+Nothing is downloaded without that click.
 
 ## List
 

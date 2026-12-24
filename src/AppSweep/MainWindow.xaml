@@ -27,6 +27,8 @@
         </Button>
         <Button Content="⟳  Rescan" Margin="8,0,0,0" Click="Rescan_Click" ToolTip="F5"/>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="UpdateButton" Content="Update available" Click="Update_Click" Margin="8,0,0,0" Visibility="Collapsed"
+                  Background="{DynamicResource Active}" Foreground="{DynamicResource OnActive}"/>
           <Button x:Name="ExclusionsButton" Click="OpenExclusions" Margin="8,0,0,0" ToolTip="Edit exclusions and portable folders"/>
           <Button x:Name="AdminButton" Content="🛡  Run as admin" Click="RestartAsAdmin" Margin="8,0,0,0"
                   ToolTip="Needed to clean Program Files and HKEY_LOCAL_MACHINE"/>

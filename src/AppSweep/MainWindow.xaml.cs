@@ -1,7 +1,9 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Net.Http;
 using System.Security.Principal;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -33,6 +35,8 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => SystemTheme.PaintTitleBar(this);
         Loaded += async (_, _) =>
         {
+            _ = Updater.CleanUpAsync(Environment.ProcessPath!);
+            _ = CheckForUpdate();
             if (_vm.Settings.DeleteOldBackups)
             {
                 int days = _vm.Settings.BackupDays;
@@ -140,6 +144,54 @@ public partial class MainWindow : Window
             Close();
         }
         catch (Win32Exception) { /* UAC prompt declined */ }
+    }
+
+    // ---- update ----
+
+    private UpdateInfo? _update;
+
+    private async Task CheckForUpdate()
+    {
+        try { _update = await Updater.CheckAsync(); }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException or IOException) { return; } // offline: try at the next start
+        if (_update is null) return;
+        UpdateButton.ToolTip = $"AppSweep {_update.Text} is out, this is {Updater.Current.ToString(Updater.Current.Revision > 0 ? 4 : 3)}. Click to download it and restart.";
+        UpdateButton.Visibility = Visibility.Visible;
+    }
+
+    private async void Update_Click(object sender, RoutedEventArgs e)
+    {
+        var exe = Environment.ProcessPath!;
+        if (!AppPaths.IsWritable(Path.GetDirectoryName(exe)!))
+        {
+            MessageBox.Show(this, $"AppSweep cannot write to its own folder:\n{Path.GetDirectoryName(exe)}\n\n" +
+                (IsAdmin ? "Move it to another folder and try again." : "Use \"Run as admin\" and update from there."),
+                "AppSweep", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        var caption = UpdateButton.Content;
+        var content = (UIElement)Content;
+        content.IsEnabled = false; // a removal started now would be cut off by the restart
+        UpdateButton.Content = "Downloading…";
+        try
+        {
+            await Updater.InstallAsync(_update!, exe, new Progress<double>(p => UpdateButton.Content = $"Downloading… {p:P0}"));
+        }
+        catch (Exception x) when (x is HttpRequestException or OperationCanceledException or IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            UpdateButton.Content = caption;
+            content.IsEnabled = true;
+            MessageBox.Show(this, $"The update was not installed.\n\n{x.Message}", "AppSweep", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        UpdateButton.Content = "Restarting…";
+        _vm.SaveSettings();
+        try { Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false }); } // keeps administrator rights
+        catch (Win32Exception x)
+        {
+            MessageBox.Show(this, $"The update is installed, but AppSweep could not restart. Start it yourself.\n\n{x.Message}", "AppSweep", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        Application.Current.Shutdown();
     }
 
     private void Window_KeyDown(object sender, KeyEventArgs e)

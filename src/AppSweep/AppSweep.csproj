@@ -9,7 +9,9 @@
     <UseWPF>true</UseWPF>
     <ApplicationIcon>AppSweep.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.1.0</Version>
+    <!-- Set by Release.ps1: YY.MM.DD, plus .N for another release on the same day -->
+    <Version>26.12.24</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <DebugType>embedded</DebugType>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
