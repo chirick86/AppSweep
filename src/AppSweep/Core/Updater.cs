@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Net.Http;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
 
@@ -16,10 +17,15 @@ public sealed record UpdateInfo(Version Version, string Text, string DownloadUrl
 /// </summary>
 public static class Updater
 {
+    public const string Repository = "https://github.com/chirick86/AppSweep";
     private const string LatestRelease = "https://api.github.com/repos/chirick86/AppSweep/releases/latest";
     private const string AssetName = "AppSweep.exe", NewSuffix = ".new", OldSuffix = ".old";
 
     public static Version Current { get; } = Normalize(typeof(Updater).Assembly.GetName().Version!);
+
+    /// <summary>The version as in the release tag: 27.01.05, not 27.1.5.</summary>
+    public static string CurrentText { get; } =
+        typeof(Updater).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? Current.ToString();
 
     private static readonly HttpClient Http = CreateClient();
 

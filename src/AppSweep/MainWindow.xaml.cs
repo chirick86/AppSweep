@@ -32,6 +32,8 @@ public partial class MainWindow : Window
         _vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(MainViewModel.AllChecked)) CheckAll.IsChecked = _vm.AllChecked; };
         Drawer.Width = _vm.Settings.FiltersOpen ? DrawerWidth : 0;
         UpdateExclusionsButton();
+        VersionLink.Inlines.Add(Updater.CurrentText);
+        VersionLink.ToolTip = Updater.Repository;
         SourceInitialized += (_, _) => SystemTheme.PaintTitleBar(this);
         Loaded += async (_, _) =>
         {
@@ -146,6 +148,8 @@ public partial class MainWindow : Window
         catch (Win32Exception) { /* UAC prompt declined */ }
     }
 
+    private void Version_Click(object sender, RoutedEventArgs e) => Shell(Updater.Repository);
+
     // ---- update ----
 
     private UpdateInfo? _update;
@@ -155,7 +159,7 @@ public partial class MainWindow : Window
         try { _update = await Updater.CheckAsync(); }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException or IOException) { return; } // offline: try at the next start
         if (_update is null) return;
-        UpdateButton.ToolTip = $"AppSweep {_update.Text} is out, this is {Updater.Current.ToString(Updater.Current.Revision > 0 ? 4 : 3)}. Click to download it and restart.";
+        UpdateButton.ToolTip = $"AppSweep {_update.Text} is out, this is {Updater.CurrentText}. Click to download it and restart.";
         UpdateButton.Visibility = Visibility.Visible;
     }
 

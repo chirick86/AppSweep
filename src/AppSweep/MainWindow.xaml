@@ -53,14 +53,20 @@
       </DockPanel>
     </Border>
 
-    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Panel}" Padding="12,6">
-      <DockPanel>
-        <TextBlock DockPanel.Dock="Right" Text="Space checks the highlighted rows   •   Shift + click a header to sort by several columns" Foreground="{DynamicResource Muted}"/>
-        <ProgressBar DockPanel.Dock="Right" Width="160" Height="6" Margin="0,0,16,0" Maximum="1" Value="{Binding Progress, Mode=OneWay}"
-                     Background="{DynamicResource Control}" Foreground="{DynamicResource Accent}" BorderThickness="0"
-                     Visibility="{Binding IsBusy, Converter={StaticResource Vis}}"/>
-        <TextBlock Text="{Binding StatusLine}"/>
-      </DockPanel>
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Panel}" Padding="0,6">
+      <local:StatusBarPanel CenterFrom="{Binding ActualWidth, ElementName=Drawer}">
+        <DockPanel Margin="12,0,0,0">
+          <ProgressBar DockPanel.Dock="Right" Width="160" Height="6" Margin="16,0,0,0" Maximum="1" Value="{Binding Progress, Mode=OneWay}"
+                       Background="{DynamicResource Control}" Foreground="{DynamicResource Accent}" BorderThickness="0"
+                       Visibility="{Binding IsBusy, Converter={StaticResource Vis}}"/>
+          <TextBlock Text="{Binding StatusLine}" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+        <TextBlock x:Name="Hint" Text="Space checks the highlighted rows   •   Shift + click a header to sort by several columns"
+                   Foreground="{DynamicResource Muted}" Margin="16,0" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Margin="0,0,12,0">
+          <Hyperlink x:Name="VersionLink" Click="Version_Click" Foreground="{DynamicResource Accent}"/>
+        </TextBlock>
+      </local:StatusBarPanel>
     </Border>
 
     <Border x:Name="Drawer" DockPanel.Dock="Left" Width="260" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,1,1" ClipToBounds="True">

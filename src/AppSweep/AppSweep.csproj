@@ -10,7 +10,7 @@
     <ApplicationIcon>AppSweep.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- Set by Release.ps1: YY.MM.DD, plus .N for another release on the same day -->
-    <Version>26.12.24</Version>
+    <Version>26.12.24.1</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <DebugType>embedded</DebugType>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
