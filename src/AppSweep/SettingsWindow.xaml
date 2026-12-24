@@ -1,0 +1,36 @@
+<Window x:Class="AppSweep.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Exclusions" Width="620" Height="600" MinWidth="440" MinHeight="420" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI" FontSize="13">
+  <Grid Margin="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="2*"/><RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <TextBlock TextWrapping="Wrap" Margin="0,0,0,8">
+      <Run FontWeight="SemiBold">Exclusions</Run><LineBreak/>
+      <Run Foreground="{DynamicResource Muted}">Hidden from the list and never deleted. Enter a folder, program or publisher name (* and ? are allowed) or a full path.</Run>
+    </TextBlock>
+    <ListBox x:Name="Exclusions" Grid.Row="1" SelectionMode="Extended" KeyDown="List_KeyDown"/>
+    <DockPanel Grid.Row="2" Margin="0,8,0,0">
+      <Button DockPanel.Dock="Right" Content="Remove selected" Margin="8,0,0,0" Click="RemoveExclusion"/>
+      <Button DockPanel.Dock="Right" Content="Add folder…" Margin="8,0,0,0" Click="BrowseExclusion"/>
+      <Button DockPanel.Dock="Right" Content="Add" Margin="8,0,0,0" Click="AddExclusion"/>
+      <TextBox x:Name="NewExclusion" KeyDown="NewExclusion_KeyDown"/>
+    </DockPanel>
+    <TextBlock Grid.Row="3" TextWrapping="Wrap" Margin="0,20,0,8">
+      <Run FontWeight="SemiBold">Portable program folders</Run><LineBreak/>
+      <Run Foreground="{DynamicResource Muted}">Data of programs found here is marked "Portable app" instead of "Not in registry".</Run>
+    </TextBlock>
+    <ListBox x:Name="Portable" Grid.Row="4" SelectionMode="Extended" KeyDown="List_KeyDown"/>
+    <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+      <Button Content="Add folder…" Click="BrowsePortable"/>
+      <Button Content="Remove selected" Margin="8,0,0,0" Click="RemovePortable"/>
+    </StackPanel>
+    <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+      <Button Content="Save" MinWidth="90" Style="{StaticResource AccentButton}" Click="Save"/>
+      <Button Content="Cancel" MinWidth="90" Margin="8,0,0,0" IsCancel="True"/>
+    </StackPanel>
+  </Grid>
+</Window>

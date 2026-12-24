@@ -1,0 +1,54 @@
+<Window x:Class="AppSweep.BatchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AppSweep"
+        Title="Batch removal" Width="1100" Height="700" MinWidth="720" MinHeight="420" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI" FontSize="13">
+  <Window.Resources><local:SizeConverter x:Key="Size"/></Window.Resources>
+  <DockPanel Margin="16">
+    <TextBlock x:Name="Heading" DockPanel.Dock="Top" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+    <TextBlock x:Name="Info" DockPanel.Dock="Top" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,6,0,10"/>
+    <Border x:Name="WarningBox" DockPanel.Dock="Top" Background="{DynamicResource OldRow}" BorderBrush="{DynamicResource OldMark}"
+            BorderThickness="1" CornerRadius="5" Padding="10,7" Margin="0,0,0,10" Visibility="Collapsed">
+      <DockPanel>
+        <Button x:Name="IncludeAll" DockPanel.Dock="Right" Content="Include all" MinWidth="100" Margin="12,0,0,0" VerticalAlignment="Center"
+                Click="IncludeAll_Click" Visibility="Collapsed"
+                ToolTip="Adds the programs that use these folders to the list, and closes everything that runs from the folders before they are deleted. Nothing happens until you press Remove."/>
+        <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto"><TextBlock x:Name="Warning" TextWrapping="Wrap" VerticalAlignment="Center"/></ScrollViewer>
+      </DockPanel>
+    </Border>
+    <ProgressBar x:Name="Progress" DockPanel.Dock="Top" Height="6" Margin="0,0,0,10" Maximum="1" Background="{DynamicResource Control}"
+                 Foreground="{DynamicResource Accent}" BorderThickness="0" Visibility="Collapsed"/>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0" LastChildFill="False">
+      <CheckBox x:Name="RecycleBin" Content="Move folders to Recycle Bin" Visibility="Collapsed"/>
+      <CheckBox x:Name="Silent" Content="Silent uninstall where possible" Margin="20,0,0,0" Click="Silent_Click" Visibility="Collapsed"
+                ToolTip="No windows and no questions. Programs without a known silent mode still show their uninstaller."/>
+      <CheckBox x:Name="CloseBlockers" Content="Close programs that block deletion" Margin="20,0,0,0" Click="CloseBlockers_Click" Visibility="Collapsed"
+                ToolTip="Ends programs and services that run from the folders to delete or keep files there open. Parts of Windows are never closed. Unsaved work in those programs is lost."/>
+      <Button x:Name="OpenBackup" Content="Open backup folder" Click="OpenBackup_Click" Visibility="Collapsed"/>
+      <Button x:Name="CloseButton" DockPanel.Dock="Right" Content="Cancel" MinWidth="90" Margin="8,0,0,0" Click="Close_Click" IsCancel="True"/>
+      <Button x:Name="Primary" DockPanel.Dock="Right" MinWidth="130" Margin="8,0,0,0" Click="Primary_Click" Visibility="Collapsed"/>
+      <Button x:Name="Secondary" DockPanel.Dock="Right" MinWidth="90" Margin="8,0,0,0" Click="Secondary_Click" Visibility="Collapsed"/>
+    </DockPanel>
+    <DataGrid x:Name="Items" Visibility="Hidden" SelectionMode="Extended" RowStyle="{StaticResource GridRow}" PreviewKeyDown="Items_KeyDown">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn x:Name="CheckColumn" Width="34" CanUserResize="False">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate><CheckBox IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}" Margin="0" Focusable="False"/></DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="Type" Width="86" IsReadOnly="True" Binding="{Binding Group, Mode=OneWay}"/>
+        <DataGridTextColumn Header="Item" Width="*" IsReadOnly="True" Binding="{Binding Display, Mode=OneWay}" ElementStyle="{StaticResource CellText}"/>
+        <DataGridTextColumn Header="Size" Width="76" IsReadOnly="True" SortMemberPath="Size" Binding="{Binding Size, Mode=OneWay, Converter={StaticResource Size}}" ElementStyle="{StaticResource CellRight}"/>
+        <DataGridTextColumn Header="Why it is here" Width="260" IsReadOnly="True" Binding="{Binding Reason, Mode=OneWay}" ElementStyle="{StaticResource CellText}"/>
+        <DataGridTextColumn x:Name="ResultColumn" Header="Result" Width="230" IsReadOnly="True" Visibility="Collapsed" Binding="{Binding Result, Mode=OneWay}">
+          <DataGridTextColumn.ElementStyle>
+            <Style TargetType="TextBlock" BasedOn="{StaticResource CellText}">
+              <Style.Triggers><DataTrigger Binding="{Binding Failed}" Value="True"><Setter Property="Foreground" Value="{DynamicResource NoUninstallerMark}"/></DataTrigger></Style.Triggers>
+            </Style>
+          </DataGridTextColumn.ElementStyle>
+        </DataGridTextColumn>
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</Window>

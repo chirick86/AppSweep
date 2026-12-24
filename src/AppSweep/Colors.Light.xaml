@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Both palettes must have the same keys. Use these colours through DynamicResource only, or they will not follow a theme change. -->
+  <SolidColorBrush x:Key="Bg" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="Panel" Color="#F3F4F6"/>
+  <SolidColorBrush x:Key="Control" Color="#E6E8EC"/>
+  <SolidColorBrush x:Key="Hover" Color="#DCE0E6"/>
+  <SolidColorBrush x:Key="Line" Color="#D0D5DC"/>
+  <SolidColorBrush x:Key="GridLine" Color="#E8EAEE"/>
+  <SolidColorBrush x:Key="BoxLine" Color="#8A929E"/>
+  <SolidColorBrush x:Key="FocusLine" Color="#1B1D21"/>
+  <SolidColorBrush x:Key="Thumb" Color="#B9C0CA"/>
+  <SolidColorBrush x:Key="ThumbHover" Color="#949DA9"/>
+  <SolidColorBrush x:Key="Text" Color="#1B1D21"/>
+  <SolidColorBrush x:Key="Muted" Color="#565E6A"/>
+  <SolidColorBrush x:Key="Dim" Color="#5F6773"/>
+  <SolidColorBrush x:Key="Accent" Color="#1769D6"/>
+  <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="Active" Color="#F2912B"/>
+  <SolidColorBrush x:Key="OnActive" Color="#1B1D21"/>
+  <SolidColorBrush x:Key="Danger" Color="#C93A42"/>
+  <SolidColorBrush x:Key="OnDanger" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="Selected" Color="#CFE4FF"/>
+  <SolidColorBrush x:Key="OldMark" Color="#C98A10"/>
+  <SolidColorBrush x:Key="NoUninstallerMark" Color="#B3262F"/>
+  <SolidColorBrush x:Key="NoRegistryMark" Color="#8B4FD9"/>
+  <SolidColorBrush x:Key="OldRow" Color="#FFF6E0"/>
+  <SolidColorBrush x:Key="NoUninstallerRow" Color="#FDEBEC"/>
+  <SolidColorBrush x:Key="NoRegistryRow" Color="#F3ECFD"/>
+</ResourceDictionary>

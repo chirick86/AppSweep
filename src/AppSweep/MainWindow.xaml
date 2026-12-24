@@ -1,0 +1,211 @@
+<Window x:Class="AppSweep.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AppSweep"
+        Title="AppSweep" Width="1500" Height="860" MinWidth="820" MinHeight="480"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI" FontSize="13"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <local:SizeConverter x:Key="Size"/>
+    <BooleanToVisibilityConverter x:Key="Vis"/>
+  </Window.Resources>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Background="{DynamicResource Panel}" Padding="10,8">
+      <DockPanel>
+        <Button x:Name="FilterToggle" Content="☰  Filters" Click="ToggleFilters" ToolTip="Show or hide the filter panel (Ctrl+B)"/>
+        <Button x:Name="PresetsButton" Content="Presets  ▾" Margin="8,0,0,0" Click="Presets_Click" ToolTip="Ready-made views of the list">
+          <Button.Style>
+            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding HasPreset}" Value="True">
+                  <Setter Property="Background" Value="{DynamicResource Active}"/>
+                  <Setter Property="Foreground" Value="{DynamicResource OnActive}"/>
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Button.Style>
+        </Button>
+        <Button Content="⟳  Rescan" Margin="8,0,0,0" Click="Rescan_Click" ToolTip="F5"/>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="ExclusionsButton" Click="OpenExclusions" Margin="8,0,0,0" ToolTip="Edit exclusions and portable folders"/>
+          <Button x:Name="AdminButton" Content="🛡  Run as admin" Click="RestartAsAdmin" Margin="8,0,0,0"
+                  ToolTip="Needed to clean Program Files and HKEY_LOCAL_MACHINE"/>
+          <Button x:Name="BackupsButton" Content="Restore backup…" Click="OpenBackups" Margin="8,0,0,0" ToolTip="Bring back what a batch removal has deleted"/>
+          <Button x:Name="BatchButton" Content="{Binding BatchText}" IsEnabled="{Binding CanBatch}" Style="{StaticResource DangerButton}" Click="Batch_Click" Margin="8,0,0,0"
+                  ToolTip="Remove all rows with a check mark"/>
+        </StackPanel>
+        <Grid Margin="16,0,8,0">
+          <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=150}"/>
+          <TextBlock Text="Search by name, publisher or path (Ctrl+F)" Foreground="{DynamicResource Muted}" Margin="10,0"
+                     VerticalAlignment="Center" IsHitTestVisible="False">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Visibility" Value="Collapsed"/>
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </Grid>
+      </DockPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Panel}" Padding="12,6">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Text="Space checks the highlighted rows   •   Shift + click a header to sort by several columns" Foreground="{DynamicResource Muted}"/>
+        <ProgressBar DockPanel.Dock="Right" Width="160" Height="6" Margin="0,0,16,0" Maximum="1" Value="{Binding Progress, Mode=OneWay}"
+                     Background="{DynamicResource Control}" Foreground="{DynamicResource Accent}" BorderThickness="0"
+                     Visibility="{Binding IsBusy, Converter={StaticResource Vis}}"/>
+        <TextBlock Text="{Binding StatusLine}"/>
+      </DockPanel>
+    </Border>
+
+    <Border x:Name="Drawer" DockPanel.Dock="Left" Width="260" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,1,1" ClipToBounds="True">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Width="226" Margin="14,0,0,16" HorizontalAlignment="Left">
+          <TextBlock Style="{StaticResource Section}" Text="HIGHLIGHT"/>
+          <DockPanel>
+            <Ellipse Width="10" Height="10" Fill="{DynamicResource OldMark}" DockPanel.Dock="Right"/>
+            <CheckBox IsChecked="{Binding HighlightOld}" Content="Not changed for"/>
+            <TextBox Width="46" Margin="8,0,6,0" Padding="4,2" Text="{Binding OldDays, UpdateSourceTrigger=PropertyChanged, Delay=300}" MaxLength="5"/>
+            <TextBlock Text="days" VerticalAlignment="Center"/>
+          </DockPanel>
+          <DockPanel>
+            <Ellipse Width="10" Height="10" Fill="{DynamicResource NoUninstallerMark}" DockPanel.Dock="Right"/>
+            <CheckBox IsChecked="{Binding HighlightNoUninstaller}" Content="No uninstaller"/>
+          </DockPanel>
+          <DockPanel>
+            <Ellipse Width="10" Height="10" Fill="{DynamicResource NoRegistryMark}" DockPanel.Dock="Right"/>
+            <CheckBox IsChecked="{Binding HighlightNoRegistry}" Content="Not in registry"/>
+          </DockPanel>
+          <CheckBox IsChecked="{Binding OnlyHighlighted}" Content="Show highlighted only"/>
+
+          <TextBlock Style="{StaticResource Section}" Text="STATUS"/>
+          <ItemsControl ItemsSource="{Binding StatusFilters}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+                  <CheckBox IsChecked="{Binding IsOn}" Content="{Binding Label}"/>
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Section}">
+              <Hyperlink Click="AllLocations" Foreground="{DynamicResource Accent}">all</Hyperlink> / <Hyperlink Click="NoLocations" Foreground="{DynamicResource Accent}">none</Hyperlink>
+            </TextBlock>
+            <TextBlock Style="{StaticResource Section}" Text="LOCATION"/>
+          </DockPanel>
+          <ItemsControl ItemsSource="{Binding LocationFilters}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+                  <CheckBox IsChecked="{Binding IsOn}" Content="{Binding Label}"/>
+                </DockPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock Style="{StaticResource Section}" Text="REMOVAL OPTIONS"/>
+          <CheckBox IsChecked="{Binding SilentUninstall}" Content="Silent batch uninstall"
+                    ToolTip="Batch removal runs uninstallers without windows and questions where the installer type supports it."/>
+          <CheckBox IsChecked="{Binding CreateRestorePoint}" Content="Create a restore point"
+                    ToolTip="On: before every removal, once per batch. Off: only batch removal offers it."/>
+          <CheckBox IsChecked="{Binding CreateBackup}" Content="Back up batch removals"
+                    ToolTip="On: always. Off: batch removal offers it. Removing a single program makes no backup archive."/>
+          <DockPanel ToolTip="Checked at every start of AppSweep. Covers archives and registry copies in the backups folder.">
+            <CheckBox IsChecked="{Binding DeleteOldBackups}" Content="Delete backups after"/>
+            <TextBox Width="38" Margin="6,0,6,0" Padding="4,2" Text="{Binding BackupDays, UpdateSourceTrigger=PropertyChanged, Delay=300}" MaxLength="4"/>
+            <TextBlock Text="days" VerticalAlignment="Center"/>
+          </DockPanel>
+
+          <TextBlock Style="{StaticResource Section}" Text="HIDDEN ITEMS"/>
+          <CheckBox IsChecked="{Binding ShowExcluded}" Content="Show exclusions"/>
+          <CheckBox IsChecked="{Binding ShowSystem}" Content="Show system items" ToolTip="Windows folders, shared installer caches, hidden components and updates"/>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <Border DockPanel.Dock="Top" Background="{DynamicResource Active}" TextElement.Foreground="{DynamicResource OnActive}" Padding="12,8" Visibility="{Binding HasPreset, Converter={StaticResource Vis}}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="Reset" Style="{StaticResource DangerButton}" Margin="12,0,0,0" Click="ResetPreset_Click" ToolTip="Back to your own filters (Esc)"/>
+        <TextBlock DockPanel.Dock="Left" Text="{Binding PresetTitle}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0"/>
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,14,0" Visibility="{Binding HasUnusedPreset, Converter={StaticResource Vis}}">
+          <TextBlock Text="for" VerticalAlignment="Center"/>
+          <TextBox Width="50" Margin="6,0" Padding="4,2" MaxLength="4" Text="{Binding UnusedDays, UpdateSourceTrigger=PropertyChanged, Delay=300}"/>
+          <TextBlock Text="days" VerticalAlignment="Center"/>
+        </StackPanel>
+        <TextBlock Text="{Binding PresetHint}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+      </DockPanel>
+    </Border>
+
+    <DataGrid x:Name="Grid" ItemsSource="{Binding View}" IsReadOnly="True" SelectionMode="Extended" SelectionUnit="FullRow"
+              FrozenColumnCount="3" ContextMenuOpening="Grid_ContextMenuOpening" MouseDoubleClick="Grid_DoubleClick"
+              SelectionChanged="Grid_SelectionChanged" PreviewKeyDown="Grid_KeyDown">
+      <DataGrid.ContextMenu><ContextMenu/></DataGrid.ContextMenu>
+      <DataGrid.RowStyle>
+        <Style TargetType="DataGridRow">
+          <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding Highlight}" Value="Old"><Setter Property="Background" Value="{DynamicResource OldRow}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Highlight}" Value="NoUninstaller"><Setter Property="Background" Value="{DynamicResource NoUninstallerRow}"/></DataTrigger>
+            <DataTrigger Binding="{Binding Highlight}" Value="NoRegistry"><Setter Property="Background" Value="{DynamicResource NoRegistryRow}"/></DataTrigger>
+            <DataTrigger Binding="{Binding IsExcluded}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Dim}"/></DataTrigger>
+            <DataTrigger Binding="{Binding IsSystem}" Value="True"><Setter Property="Foreground" Value="{DynamicResource Dim}"/></DataTrigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+            <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource Selected}"/></Trigger>
+          </Style.Triggers>
+        </Style>
+      </DataGrid.RowStyle>
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Width="34" CanUserResize="False" CanUserSort="False" CanUserReorder="False">
+          <DataGridTemplateColumn.Header>
+            <CheckBox x:Name="CheckAll" Margin="0" Focusable="False" Click="CheckAll_Click" ToolTip="Check or uncheck all rows shown"/>
+          </DataGridTemplateColumn.Header>
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <CheckBox IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanRemove}" Margin="0" Focusable="False"/>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn Header="" Width="54" CanUserResize="False" CanUserSort="False">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <StackPanel Orientation="Horizontal">
+                <Ellipse Width="8" Height="8" Margin="0,0,4,0" Fill="{DynamicResource OldMark}" ToolTip="Not changed for a long time"
+                         Visibility="{Binding FlagOld, Converter={StaticResource Vis}}"/>
+                <Ellipse Width="8" Height="8" Margin="0,0,4,0" Fill="{DynamicResource NoUninstallerMark}" ToolTip="No uninstaller"
+                         Visibility="{Binding FlagNoUninstaller, Converter={StaticResource Vis}}"/>
+                <Ellipse Width="8" Height="8" Fill="{DynamicResource NoRegistryMark}" ToolTip="Not in registry"
+                         Visibility="{Binding FlagNoRegistry, Converter={StaticResource Vis}}"/>
+              </StackPanel>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn Header="Name" Width="220" SortMemberPath="Name" CanUserSort="True">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <DockPanel>
+                <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,8,0"/>
+                <TextBlock Text="{Binding Name}" Style="{StaticResource CellText}"/>
+              </DockPanel>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="Publisher" Width="140" Binding="{Binding Publisher}" ElementStyle="{StaticResource CellText}"/>
+        <DataGridTextColumn Header="Installed" Width="92" Binding="{Binding InstallDate, StringFormat=yyyy-MM-dd}" ElementStyle="{StaticResource CellText}"/>
+        <DataGridTextColumn Header="Last modified" Width="116" Binding="{Binding LastModified, StringFormat=yyyy-MM-dd}" ElementStyle="{StaticResource CellText}"/>
+        <DataGridTextColumn Header="Last used" Width="150" Binding="{Binding LastUsedText, Mode=OneWay}" SortMemberPath="LastUsed" ElementStyle="{StaticResource CellText}"/>
+        <DataGridTextColumn Header="Size" Width="80" Binding="{Binding Size, Converter={StaticResource Size}}" SortMemberPath="Size" ElementStyle="{StaticResource CellRight}"/>
+        <DataGridTextColumn Header="Status" Width="146" Binding="{Binding StatusText, Mode=OneWay}" ElementStyle="{StaticResource CellText}"/>
+        <DataGridTextColumn Header="Uninstaller" Width="106" Binding="{Binding UninstallerText, Mode=OneWay}" ElementStyle="{StaticResource CellText}"/>
+        <DataGridTextColumn Header="Belongs to" Width="150" Binding="{Binding MatchedTo}" ElementStyle="{StaticResource CellText}"/>
+        <DataGridTextColumn Header="Path" Width="460" Binding="{Binding Path}" ElementStyle="{StaticResource CellText}"/>
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</Window>
